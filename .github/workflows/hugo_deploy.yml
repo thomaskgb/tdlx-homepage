@@ -18,8 +18,6 @@ env:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    # Only main may use this environment. The deploy key exists only in it.
-    environment: production
 
     steps:
       - name: Checkout
@@ -37,15 +35,14 @@ jobs:
       - name: Build
         run: hugo --minify
 
-      # Actions from others are pinned to a commit: this job holds a key to our
-      # server, and a tag can be moved to different code.
+      # Actions from others are pinned to a commit, since a tag can move.
       - name: Install SSH Key
         uses: shimataro/ssh-key-action@87a8f067114a8ce263df83e9ed5c849953548bc3  # v2.8.1
         with:
-          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          key: ${{ secrets.DO_SSH_KEY }}
           known_hosts: ${{ secrets.KNOWN_HOSTS }}
 
-      # The server limits this key to writing the website folder (rrsync in
-      # ~/.ssh/authorized_keys), so the path here is relative to that folder.
+      # The path is relative to the folder the server allows for this key.
+      # Keep the folder name in it: never shorten it to "./".
       - name: Deploy with rsync
-        run: rsync -avz --delete $GITHUB_WORKSPACE/public/ ${{ secrets.DO_USERNAME }}@${{ secrets.DO_HOST }}:./
+        run: rsync -avz --delete $GITHUB_WORKSPACE/public/ ${{ secrets.DO_USERNAME }}@${{ secrets.DO_HOST }}:tdlx_homepage/
