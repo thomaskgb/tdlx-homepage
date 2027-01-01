@@ -27,7 +27,7 @@ jobs:
           fetch-depth: 0    # Fetch all history for .GitInfo and .Lastmod
 
       - name: Setup Hugo
-        uses: peaceiris/actions-hugo@v3
+        uses: peaceiris/actions-hugo@d1c81a15d4e6dca7086a17b9c2565cb70fd576bf  # v3.3.0
         with:
           hugo-version: ${{ env.HUGO_VERSION }}
           extended: true
@@ -35,11 +35,14 @@ jobs:
       - name: Build
         run: hugo --minify
 
+      # Actions from others are pinned to a commit, since a tag can move.
       - name: Install SSH Key
-        uses: shimataro/ssh-key-action@v2
+        uses: shimataro/ssh-key-action@87a8f067114a8ce263df83e9ed5c849953548bc3  # v2.8.1
         with:
           key: ${{ secrets.DO_SSH_KEY }}
           known_hosts: ${{ secrets.KNOWN_HOSTS }}
 
+      # The path is relative to the folder the server allows for this key.
+      # Keep the folder name in it: never shorten it to "./".
       - name: Deploy with rsync
-        run: rsync -avz --delete $GITHUB_WORKSPACE/public/ ${{ secrets.DO_USERNAME }}@${{ secrets.DO_HOST }}:/home/cumulus/github/cumulus/tdlx-site/tdlx_homepage/
+        run: rsync -avz --delete $GITHUB_WORKSPACE/public/ ${{ secrets.DO_USERNAME }}@${{ secrets.DO_HOST }}:tdlx_homepage/
